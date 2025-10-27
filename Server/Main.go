@@ -2,33 +2,26 @@ package main
 
 import (
 	stage "HelloInsights/Stage"
+	"os"
 )
 
 // TSharedPtr<const IAnalysisSession> FAnalysisService::StartAnalysis(const TCHAR* SessionUri)
 func main() {
 
+	file, err := os.Open("E:/profile/成功进入局内.utrace")
 	if err != nil {
 		return
 	}
 	defer file.Close()
 
-	var Buffer = stage.CreateStreamReader(file, 4<<20)
-
-	result := stage.MagicStage(Buffer)
-	if result > 0 {
-		return
-	}
-
-	result = stage.MetadataStage(Buffer)
-
-	if result > 0 {
-		return
-	}
-
-	result = stage.EstablishTransportStage(Buffer)
-
-	if result > 0 {
-		return
+	reader := stage.CreateStreamReader(file, 4<<20)
+	pipeline := stage.CreatePipeline(reader)
+	pipeline.AddStage(stage.CreateMagicStage())
+	for {
+		pipeline.Execute()
+		if pipeline.IsEmpty() {
+			break
+		}
 	}
 
 }
